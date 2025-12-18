@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python for Data Analysis Quiz</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .quiz-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            min-height: 400px;
+        }
+        .question {
+            margin-bottom: 25px;
+        }
+        .question h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            line-height: 1.4;
+        }
+        .variant {
+            margin: 10px 0;
+            padding: 12px 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        .variant:hover {
+            background-color: #e9ecef;
+            transform: translateX(5px);
+        }
+        .variant.selected {
+            background-color: #d4edda;
+            border-color: #28a745;
+        }
+        .variant.correct {
+            background-color: #d4edda;
+            border-color: #28a745;
+            position: relative;
+        }
+        .variant.correct::after {
+            content: "✓";
+            color: #28a745;
+            font-weight: bold;
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        .variant.incorrect {
+            background-color: #f8d7da;
+            border-color: #dc3545;
+            position: relative;
+        }
+        .variant.incorrect::after {
+            content: "✗";
+            color: #dc3545;
+            font-weight: bold;
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        .results {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            display: none;
+        }
+        .controls {
+            margin-top: 25px;
+            text-align: center;
+        }
+        button {
+            padding: 12px 25px;
+            margin: 0 10px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        .progress {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .progress-bar {
+            height: 8px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        .progress-fill {
+            height: 100%;
+            background-color: #28a745;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .question-counter {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .feedback {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            display: none;
+            font-weight: bold;
+        }
+        .feedback.correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .feedback.incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .next-btn {
+            background-color: #28a745;
+        }
+        .next-btn:hover {
+            background-color: #218838;
+        }
+        .score-display {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-top: 10px;
+        }
+        .current-score {
+            color: #007bff;
+        }
+        .final-results {
+            text-align: center;
+            padding: 30px;
+        }
+        .final-score {
+            font-size: 48px;
+            font-weight: bold;
+            color: #28a745;
+            margin: 20px 0;
+        }
+        .restart-btn {
+            background-color: #6c757d;
+            margin-top: 20px;
+        }
+        .restart-btn:hover {
+            background-color: #5a6268;
+        }
+        .shuffle-info {
+            color: #666;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 10px;
+            font-style: italic;
+        }
+        .code-block {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        .lecture-header {
+            background-color: #e9ecef;
+            padding: 8px 15px;
+            border-radius: 5px;
+            margin: 20px 0 15px 0;
+            font-weight: bold;
+            color: #495057;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div class="progress">
+            <div class="question-counter">Question <span id="currentQuestion">1</span> of <span id="totalQuestions">0</span></div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="score-display">Score: <span class="current-score" id="currentScore">0</span></div>
+            <div class="shuffle-info" id="shuffleInfo">Questions and answers are randomized on each visit</div>
+        </div>
+        
+        <div id="questionArea"></div>
+        
+        <div class="feedback" id="feedback"></div>
+        
+        <div class="controls" id="controls">
+            <button onclick="checkAnswer()" id="checkBtn">Check Answer</button>
+            <button onclick="nextQuestion()" id="nextBtn" class="next-btn" style="display: none;">Next Question</button>
+        </div>
+        
+        <div class="results" id="results">
+            <div class="final-results">
+                <h2>Quiz Completed!</h2>
+                <div class="final-score" id="finalScore">0%</div>
+                <p>You answered <strong><span id="correctCount">0</span> out of <span id="totalCount">0</span></strong> questions correctly.</p>
+                <p id="finalMessage"></p>
+                <button onclick="restartQuiz()" class="restart-btn">Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Данные вопросов по Python для анализа данных
+        const questionsText = `<question>What is the output of the following code?
+t = (1, 2, 3) + (4, 5)
+print(t)
+<variant>(1, 2, 3, 4, 5)
+<variant>(5, 4, 3, 2, 1)
+<variant>[1, 2, 3, 4, 5]
+<variant>(1, 2, 3), (4, 5)
+
+<question>What method is used to remove a specific value from a list?
+<variant>remove()
+<variant>pop()
+<variant>delete()
+<variant>del
+
+<question>The _____ function returns a new sorted list from any sequence.
+<variant>sorted()
+
+<question>The update method is used to merge one dictionary into another.
+<variant>True
+<variant>False
+
+<question>Which method is used to check if a dictionary contains a specific key?
+<variant>in
+<variant>contains()
+<variant>has_key()
+<variant>key_check()
+
+<question>The pandas library provides high-level data structures for working with structured and tabular data.
+<variant>True
+<variant>False
+
+<question>Which of the following is a mutable object in Python?
+<variant>String
+<variant>Tuple
+<variant>List
+<variant>None
+
+<question>What will be the output of this code? x = 10; y = 3; print(x // y)
+<variant>3.33
+<variant>3
+<variant>3.0
+<variant>4
+
+<question>Output of this code:
+nums = [1,2,3]
+print(sum(nums))
+<variant>6
+<variant>5
+<variant>3
+<variant>Error
+
+<question>What does the following code print?
+a = [1,2,3]
+print(a[::-1])
+<variant>[3,2,1]
+<variant>[1,2,3]
+<variant>[1,3,2]
+<variant>Error
+
+<question>Output of this code:
+d = {"a":1, "b":2}
+print(d.get("c", 0))
+<variant>0
+<variant>None
+<variant>Error
+<variant>2
+
+<question>What does the following code return?
+lst = [1,2,3,4]
+print(lst.index(3))
+<variant>2
+<variant>3
+<variant>1
+<variant>Error
+
+<question>The with statement is used to handle _____ safely and ensure they are closed properly.
+<variant>files
+
+<question>Which of the following is **not** a valid input for creating a DataFrame?
+<variant>A single integer
+<variant>A dictionary of lists
+<variant>A NumPy array
+<variant>A list of dictionaries
+
+<question>What is the output of the following code?
+import numpy as np
+a = np.array([1, 2, 3])
+print(a[1])
+<variant>2
+<variant>1
+<variant>3
+<variant>Error
+
+<question>What does this code print?
+import numpy as np
+a = np.array([[1, 2], [3, 4]])
+print(a.shape)
+<variant>(2, 2)
+<variant>(2,)
+<variant>(4,)
+<variant>Error
+
+<question>Output of the following code?
+import numpy as np
+a = np.array([1,2,3])
+print(a.dtype)
+<variant>int64
+<variant>float64
+<variant>object
+<variant>Error
+
+<question>What is the result?
+import numpy as np
+a = np.zeros((2,3))
+<variant>[[0. 0. 0.]
+ [0. 0. 0.]]
+
+<question>Output of this code?
+import numpy as np
+a = np.array([1,2,3,4])
+print(np.where(a>2))
+<variant>(array([2,3]),)
+<variant>(array([0,1]),)
+<variant>[3 4]
+<variant>Error
+
+<question>What does this print?
+import numpy as np
+a = np.array([1,2,3,4])
+print(np.unique([1,2,2,3,3,4]))
+<variant>[1 2 3 4]
+<variant>[1 2 2 3 3 4]
+<variant>[2 3 4]
+<variant>Error
+
+<question>What is a key difference between a pandas Series and a DataFrame?
+<variant>A Series is one-dimensional, while a DataFrame is two-dimensional.
+<variant>A Series can contain multiple data types, while a DataFrame cannot.
+<variant>A DataFrame does not have indexes, while a Series always does.
+<variant>Both Series and DataFrame are always empty by default.
+
+<question>Which method allows you to select data from a DataFrame by row and column labels?
+<variant>loc
+<variant>iloc
+<variant>index
+<variant>slice
+
+<question>What will the following code output?
+import pandas as pd
+data = {"A": [1, 2], "B": [3, 4]}
+df = pd.DataFrame(data)
+print(df.iloc[1])
+<variant>A    2
+B    4
+<variant>A    1
+B    3
+<variant>[1, 3]
+<variant>Error: No row with index 1
+
+<question>What will the following code output?
+import pandas as pd
+s = pd.Series([1, 2, 3], index=["a", "b", "c"])
+print(s["b"])
+<variant>2
+<variant>1
+<variant>"b"
+<variant>Error: Invalid index access
+
+<question>What does this code return?
+import pandas as pd
+df = pd.DataFrame({'A':[1,2,3], 'B':[4,5,6]})
+print(df[df['A']>1])
+<variant>   A  B
+1  2  5
+2  3  6
+<variant>   A  B
+0  1  4
+<variant>[2,3]
+<variant>Error
+
+<question>Output of this code?
+import pandas as pd
+df = pd.DataFrame({'A':[1,2,3], 'B':[4,5,6]})
+print(df.iloc[1,1])
+<variant>5
+<variant>2
+<variant>4
+<variant>Error
+
+<question>What does the following code produce?
+import pandas as pd
+df = pd.DataFrame({'A':[1,2,3], 'B':[4,5,6]})
+print(df.loc[0,'B'])
+<variant>4
+<variant>1
+<variant>0
+<variant>Error
+
+<question>Which library is typically used to read and parse Excel files in pandas?
+<variant>openpyxl
+<variant>pickle
+<variant>lxml
+<variant>json
+
+<question>Which pandas method writes a DataFrame to pickle format?
+<variant>to_pickle()
+<variant>write_pickle()
+<variant>to_binary()
+<variant>pickle_dump()
+
+<question>What will the following code do?
+import pandas as pd
+df = pd.read_excel('data.xlsx', sheet_name='Sheet1')
+print(df.head())
+<variant>Reads the Excel file and prints the first few rows
+
+<question>What does this code output?
+import pandas as pd
+df = pd.read_csv('data.csv', thousands=',')
+<variant>Converts numbers like '1,000' to 1000
+<variant>Treats ',' as delimiter
+<variant>Reads all values as strings
+<variant>Error
+
+<question>Output of this code?
+import pandas as pd
+df = pd.read_csv('data.csv', skip_blank_lines=True)
+<variant>Ignores blank lines in the CSV
+<variant>Reads blank lines as NaN
+<variant>Error
+<variant>Deletes CSV
+
+<question>What is the output of this code?
+import pandas as pd
+df = pd.read_csv('data.csv', low_memory=False)
+<variant>Prevents dtype guessing and ensures proper memory usage
+<variant>Reads CSV in chunks
+<variant>Converts everything to string
+<variant>Error
+
+<question>What does this code do?
+import pandas as pd
+df = pd.read_sql('SELECT * FROM table1', conn, index_col='ID')
+<variant>Reads SQL table and sets 'ID' as index
+<variant>Writes SQL table
+<variant>Converts SQL table to CSV
+<variant>Creates a new SQL table
+
+<question>What does this code do?
+import pandas as pd
+df = pd.read_csv('data.csv', header=None)
+print(df.head())
+<variant>Reads CSV without using the first row as header
+<variant>Reads CSV using the first row as header
+<variant>Reads only the first row
+<variant>Writes CSV without header
+
+<question>How do you remove rows with all NaN values?
+df.dropna(how='all', inplace=True)
+<variant>Drops rows where all values are NaN
+<variant>Drops any row with NaN
+<variant>Drops column with NaN
+<variant>Fills NaN
+
+<question>How can you strip special characters from a string column?
+df['col'] = df['col'].str.replace('[^a-zA-Z0-9]', '', regex=True)
+<variant>Removes all non-alphanumeric characters
+<variant>Converts to lowercase
+<variant>Converts to uppercase
+<variant>Replaces spaces with underscores
+
+<question>Output of this code?
+import pandas as pd
+df = pd.DataFrame({'A':[1,2,3,4,5]})
+Q1 = df['A'].quantile(0.25)
+Q3 = df['A'].quantile(0.75)
+IQR = Q3 - Q1
+df_filtered = df[(df['A'] >= Q1 - 1.5*IQR) & (df['A'] <= Q3 + 1.5*IQR)]
+print(df_filtered)
+<variant>Filters out outliers based on IQR
+<variant>Keeps only outliers
+<variant>Drops all rows
+<variant>Error
+
+<question>How do you replace all infinite values with NaN?
+import numpy as np
+df.replace([np.inf, -np.inf], np.nan, inplace=True)
+<variant>Replaces +inf/-inf with NaN
+<variant>Drops infinite values
+<variant>Converts to zero
+<variant>Raises error
+
+<question>What does this code do?
+df['col'] = df['col'].str.lower()
+<variant>Converts all strings in the column to lowercase
+<variant>Converts to uppercase
+<variant>Strips spaces
+<variant>Deletes column
+
+<question>How can you remove columns with more than 50% missing values?
+df.dropna(thresh=len(df)*0.5, axis=1, inplace=True)
+<variant>Drops columns with more than 50% NaN
+<variant>Drops rows with >50% NaN
+<variant>Replaces NaN with 0
+<variant>Keeps only rows with >50% non-NaN
+
+<question>What does this code produce?
+import pandas as pd
+df1 = pd.DataFrame({'key':[1,2,3],'A':[10,20,30]})
+df2 = pd.DataFrame({'key':[3,4,5],'B':[300,400,500]})
+pd.concat([df1, df2], axis=0, ignore_index=True)
+<variant>Stacks df1 and df2 vertically and resets the index
+<variant>Stacks horizontally
+<variant>Performs a merge
+<variant>Produces an error
+
+<question>What is the result of this code?
+import pandas as pd
+df = pd.DataFrame({'X':[1,2],'Y':[3,4]})
+pd.melt(df, id_vars=['X'])
+<variant>Keeps 'X' fixed and unpivots 'Y' into long format
+<variant>Keeps 'Y' fixed and unpivots 'X'
+<variant>Drops column 'Y'
+<variant>Produces an error
+
+<question>What does this code do?
+import pandas as pd
+df1 = pd.DataFrame({'key':[1,2,3],'A':[10,20,30]})
+df2 = pd.DataFrame({'key':[2,3,4],'B':[200,300,400]})
+pd.merge(df1, df2, how='outer', on='key')
+<variant>Outer join: keeps all keys from both DataFrames, fills missing with NaN
+<variant>Left join
+<variant>Inner join
+<variant>Right join
+
+<question>Output of this code?
+import pandas as pd
+df = pd.DataFrame({'id':[1,1,2,2],'variable':['X','Y','X','Y'],'value':[10,20,30,40]})
+df.pivot(index='id', columns='variable', values='value')
+<variant>Reshapes from long to wide format with 'id' as index
+<variant>Reshapes from wide to long
+<variant>Drops column 'value'
+<variant>Produces an error
+
+<question>What is the difference between merge and concat?
+<variant>merge joins based on columns or keys, concat stacks DataFrames along axis
+<variant>merge concatenates, concat joins
+<variant>Both do the same thing
+<variant>merge deletes duplicates, concat does not
+
+<question>How can you reorder levels in a MultiIndex?
+df.reorder_levels([1,0])
+<variant>Switches the positions of the levels
+<variant>Sorts the index
+<variant>Drops a level
+<variant>Creates a new column
+
+<question>What is the key difference between reorder_levels() and swaplevel() in hierarchical indexing?
+<variant>reorder_levels() allows arbitrary reordering of index levels, while swaplevel() only swaps two levels
+<variant>swaplevel() can reorder multiple levels, while reorder_levels() swaps levels
+<variant>reorder_levels() can be used on non-hierarchical indexes, while swaplevel() cannot
+<variant>swaplevel() requires specifying all levels, while reorder_levels() defaults to the first two
+
+<question>In a merge() operation, what does the how='outer' parameter do?
+<variant>Performs a union of the keys from both DataFrames, including all rows from both
+<variant>Includes only rows with keys present in both DataFrames
+<variant>Includes rows from the left DataFrame only
+<variant>Includes rows from the right DataFrame only
+
+<question>Output of this code?
+import pandas as pd
+arrays = [['A','A','B','B'], [1,2,1,2]]
+index = pd.MultiIndex.from_arrays(arrays, names=('letter','num'))
+df = pd.DataFrame({'val':[10,20,30,40]}, index=index)
+df.loc['A']
+<variant>Selects all rows where first level of MultiIndex is 'A'
+<variant>Selects rows where second level is 'A'
+<variant>Returns columns named 'A'
+<variant>Produces an error
+
+<question>How do you rotate y-axis tick labels?
+plt.yticks(rotation=90)
+<variant>Rotates y-axis labels by 90 degrees
+<variant>Rotates x-axis
+<variant>Rotates plot
+<variant>Produces an error
+
+<question>How do you change bar width in a bar plot?
+df['A'].value_counts().plot.bar(width=0.3)
+<variant>Sets bar width to 0.3
+<variant>Sets spacing
+<variant>Changes color
+<variant>Produces an error
+
+<question>How do you plot a histogram with normalized frequencies?
+df['A'].plot.hist(density=True)
+<variant>Plots histogram normalized to form a probability density
+<variant>Plots raw counts
+<variant>Plots line plot
+<variant>Produces an error
+
+<question>Which parameters control the spacing between subplots in matplotlib?
+<variant>wspace and hspace
+<variant>width_space and height_space
+<variant>subplot_space and grid_space
+<variant>padding_x and padding_y
+
+<question>What is the default behavior for connecting points in a matplotlib line plot?
+<variant>Linear interpolation
+<variant>Cubic interpolation
+<variant>Step-wise connection
+<variant>No connection
+
+<question>Which function is used to set the x-axis label in matplotlib?
+<variant>set_xlabel()
+<variant>set_xlim()
+<variant>set_xticks()
+<variant>set_title()
+
+<question>Which function is used to create a legend in a plot?
+<variant>plt.legend()
+<variant>plt.show_legend()
+<variant>plt.add_legend()
+<variant>plt.legend_box()
+
+<question>How can you customize the row and column variables in a seaborn FacetGrid?
+<variant>Pass them to the row and col parameters of sns.FacetGrid()
+<variant>Set them using grid.set_rows() and grid.set_cols()
+<variant>Define them in the facet_vars parameter of FacetGrid()
+<variant>Use the rows and columns parameters in FacetGrid()
+
+<question>What happens to missing values in a group key during a GroupBy operation?
+<variant>They are excluded from the result
+<variant>They are replaced with zeros
+<variant>They are included as a separate group
+<variant>An error is raised
+
+<question>When grouping by multiple keys, what is the type of the first element in the group tuple?
+<variant>A tuple of key values
+<variant>A single key value
+<variant>A pandas DataFrame
+<variant>A list of grouped rows
+
+<question>What does grouping by a dictionary in pandas achieve?
+<variant>Maps specific values to group names
+<variant>Creates hierarchical groups
+<variant>Applies multiple aggregation functions
+<variant>Splits groups by index levels
+
+<question>What does the GroupBy object return when iterated over?
+<variant>Tuples containing the group key and group data
+<variant>Only the group key
+<variant>Only the group data
+<variant>Lists of grouped rows
+
+<question>How do you apply different aggregations to different columns?
+df.groupby('Category').agg({'Value':'sum','Score':'max'})
+<variant>Aggregates Value by sum and Score by max per group
+<variant>Aggregates all by sum
+<variant>Aggregates all by max
+<variant>Produces an error
+
+<question>How do you pivot with multiple index and columns?
+pd.pivot_table(df, index=['Category','SubCategory'], columns='Region', values='Value', aggfunc='sum')
+<variant>Creates hierarchical index and columns, aggregating sum
+<variant>Creates flat index
+<variant>Drops Region
+<variant>Produces an error
+
+<question>How do you count occurrences in crosstab?
+pd.crosstab(df['Category'], df['SubCategory'])
+<variant>Counts frequency of each Category/SubCategory combination
+<variant>Sums values
+<variant>Computes mean
+<variant>Produces an error
+
+<question>How do you count unique values per group?
+df.groupby('Category')['SubCategory'].nunique()
+<variant>Returns number of unique SubCategory values per Category
+<variant>Returns total count
+<variant>Returns mean
+<variant>Produces an error
+
+<question>Output of this code?
+df.groupby('Category')['Value'].agg(['sum','count','mean'])
+<variant>Returns sum, count, and mean for each category
+<variant>Returns sum only
+<variant>Returns mean only
+<variant>Produces an error
+
+<question>What does this code produce?
+import pandas as pd
+df = pd.DataFrame({'Category':['A','B','A','B'],'Value':[10,20,30,40]})
+df.groupby('Category').sum()
+<variant>Sums 'Value' for each category
+<variant>Counts rows per category
+<variant>Averages 'Value' per category
+<variant>Produces an error
+
+<question>How do you apply multiple aggregations and rename columns?
+df.groupby('Category')['Value'].agg(Total='sum', Average='mean')
+<variant>Returns grouped aggregation with renamed columns
+<variant>Produces error in older pandas versions
+<variant>Aggregates sum only
+<variant>Aggregates mean only
+
+<question>What will pd.to_datetime(["2018-02-29"]) return?
+<variant>A ValueError due to an invalid date
+<variant>NaT for the invalid date
+<variant>A datetime object representing February 28, 2018
+<variant>An empty DataFrame
+
+<question>When assembling datetime objects using pd.to_datetime(df), what happens if a column is missing (e.g., "hour")?
+<variant>The missing column is filled with default values (e.g., 0 for hours)
+<variant>An error is raised due to the missing column
+<variant>The operation skips rows with missing columns
+<variant>The DataFrame is converted without the missing field
+
+<question>Which parameter in pd.to_datetime() allows you to set the timezone of the resulting datetime objects?
+<variant>utc
+<variant>tz
+<variant>timezone
+<variant>localize
+
+<question>What happens if the freq="infer" parameter fails to determine a consistent frequency?
+<variant>A ValueError is raised
+<variant>The index is created without a frequency
+<variant>The freq parameter defaults to daily
+<variant>A warning is issued
+
+<question>Which format string correctly parses "12-11-2010 00:00"?
+<variant>"%d-%m-%Y %H:%M"
+<variant>"%Y-%m-%d %H:%M"
+<variant>"%d/%m/%Y %H:%M"
+<variant>"%m-%d-%Y %H:%M"
+
+<question>What does the freq="M" parameter specify in pd.date_range()?
+<variant>Monthly frequency
+<variant>Minute-based frequency
+<variant>Monday-based weekly frequency
+<variant>Milliseconds frequency
+
+<question>Which method converts a pandas period series back to timestamps?
+<variant>to_timestamp()
+<variant>to_period()
+<variant>to_datetime()
+<variant>to_dates()
+
+<question>How do you forward-fill missing timestamps after resampling?
+df.resample('H').ffill()
+<variant>Fills NaNs using previous available value
+<variant>Fills with zero
+<variant>Drops missing
+<variant>Produces error
+
+<question>How do you compute rolling correlation between two series?
+df['value'].rolling(5).corr(df['other'])
+<variant>Returns rolling correlation over 5-row window
+<variant>Returns covariance
+<variant>Returns sum
+<variant>Produces error
+
+<question>How do you shift values using a time offset?
+df['value'].shift(freq=pd.DateOffset(days=3))
+<variant>Shifts values 3 days along the datetime index
+<variant>Shifts by 3 rows
+<variant>Drops rows
+<variant>Produces error
+
+<question>How do you create a business day date range?
+pd.date_range('2020-01-01','2020-01-10', freq='B')
+<variant>Returns dates skipping weekends
+<variant>Returns all days
+<variant>Returns only weekends
+<variant>Produces error
+
+<question>How do you shift dates with month-end offset?
+df.index + pd.offsets.MonthEnd()
+<variant>Shifts each date to the end of month
+<variant>Shifts to month start
+<variant>Produces error
+<variant>Drops index
+
+<question>How do you shift by custom business days?
+df.index + pd.offsets.BDay(5)
+<variant>Moves index 5 business days forward
+<variant>Moves 5 calendar days
+<variant>Produces error
+<variant>Shifts values
+
+<question>How do you backward-fill missing timestamps after upsampling?
+df.resample('H').bfill()
+<variant>Fills NaNs using next valid value
+<variant>Fills with zero
+<variant>Drops rows
+<variant>Produces an error
+
+<question>How do you shift values by 2 periods with shift?
+df['value'].shift(2)
+<variant>Moves values down 2 rows
+<variant>Shifts index
+<variant>Drops rows
+<variant>Produces an error
+
+<question>Output of this code?
+s = pd.Series([1,2,3], index=pd.date_range('2023-01-01', periods=3))
+s.rolling(2, min_periods=1).sum()
+<variant>2023-01-01    1.0
+2023-01-02    3.0
+2023-01-03    5.0
+dtype: float64
+<variant>2023-01-01    NaN
+2023-01-02    3
+2023-01-03    5
+dtype: float64
+<variant>2023-01-01    1
+2023-01-02    2
+2023-01-03    3
+dtype: int64
+<variant>Produces an error
+
+<question>What will be the output?
+df = pd.DataFrame({'value':[1,2,3]}, index=pd.period_range('2023-01','2023-03', freq='M'))
+df.index.to_timestamp()
+<variant>2023-01-01    1
+2023-02-01    2
+2023-03-01    3
+Freq: MS, Name: value, dtype: int64
+<variant>2023-01-31    1
+2023-02-28    2
+2023-03-31    3
+dtype: int64
+<variant>Produces NaNs
+<variant>Produces an error
+
+<question>What will be the output?
+s = pd.Series([10,20,30], index=pd.date_range('2023-01-01', periods=3))
+s.ewm(span=2).mean()
+<variant>2023-01-01    10.000000
+2023-01-02    16.666667
+2023-01-03    26.666667
+dtype: float64
+<variant>2023-01-01    10
+2023-01-02    20
+2023-01-03    30
+dtype: int64
+<variant>2023-01-01    10
+2023-01-02    15
+2023-01-03    25
+dtype: int64
+<variant>Produces an error
+
+<question>Which of the following is a valid input for constructing a pd.DatetimeIndex?
+<variant>A list of ISO-8601 date strings
+<variant>A dictionary of date strings
+<variant>An integer index
+<variant>A set of strings
+
+<question>How do you convert a column to datetime in pandas?
+df['date'] = pd.to_datetime(df['date'])
+<variant>Converts the column 'date' to datetime objects
+<variant>Converts column to string
+<variant>Converts to numeric
+<variant>Produces an error
+
+<question>How do you set a datetime column as index?
+df.set_index('date', inplace=True)
+<variant>Sets 'date' column as index
+<variant>Drops the column
+<variant>Converts index to numeric
+<variant>Produces an error
+
+<question>Output of this code?
+df = pd.DataFrame({'A':[1,2,3],'B':[4,5,6]})
+df.applymap(lambda x: x**2)
+<variant>   A   B
+0  1  16
+1  4  25
+2  9  36
+<variant>   A  B
+0  1  4
+1  2  5
+2  3  6
+<variant>Produces error
+
+<question>Output of this code?
+df = pd.DataFrame({'A':[1,2,3]})
+df.transform(lambda x: x*3)
+<variant>   A
+0  3
+1  6
+2  9
+<variant>   A
+0  1
+1  2
+2  3
+<variant>Produces error
+<variant>Returns a Series
+
+<question>What does transform return?
+<variant>Same shape as input DataFrame or Series
+<variant>Always a single value per column
+<variant>Always a single scalar
+<variant>Produces error
+
+<question>What happens if you use map on a DataFrame?
+<variant>Produces an error; map works on Series
+<variant>Applies to all elements
+<variant>Applies only to first column
+<variant>Converts DataFrame to Series
+
+<question>How do you convert a column to categorical?
+df['col'] = df['col'].astype('category')
+<variant>Converts the column to categorical type
+<variant>Converts to string
+<variant>Converts to numeric
+<variant>Produces an error
+
+<question>What is z-score?
+<variant>Number of standard deviations a value is from the mean
+<variant>Difference between median and mean
+<variant>Ratio of max to min
+<variant>Range of data
+
+<question>Output of this code?
+from scipy.stats import zscore
+import pandas as pd
+s = pd.Series([1,2,3,4,5])
+zscore(s)
+<variant>array([-1.41421356, -0.70710678,  0.,  0.70710678,  1.41421356])
+<variant>array([1,2,3,4,5])
+<variant>array([0,0,0,0,0])
+<variant>Produces error
+
+<question>What will be the output of this code?
+import pandas as pd
+import numpy as np
+df = pd.DataFrame({'A':[1,2,3,4,5], 'B':[5,4,3,2,1]})
+df.corr(method='kendall')
+<variant>     A    B
+A  1.0 -1.0
+B -1.0  1.0
+<variant>     A    B
+A  1.0  1.0
+B  1.0  1.0
+<variant>Produces error
+<variant>     A    B
+A  0.5 -0.5
+B -0.5  0.5
+
+<question>What will be the output of this code?
+s = pd.Series([1,2,2,3,3,3,4,4,4,4])
+s.value_counts(normalize=True)
+<variant>4    0.4
+3    0.3
+2    0.2
+1    0.1
+dtype: float64
+<variant>4    4
+3    3
+2    2
+1    1
+dtype: int64
+<variant>Produces error
+<variant>1    0.1
+2    0.2
+3    0.3
+4    0.4
+
+<question>Output of this code?
+s = pd.Series([1,2,3,4,5])
+np.cumsum((s - s.mean())**2)
+<variant>Series of cumulative squared deviations
+<variant>Series of cumulative sums
+<variant>Series of cumulative means
+<variant>Produces error
+
+<question>What does this code compute?
+df = pd.DataFrame({'X':[1,2,3,4,5], 'Y':[5,4,3,2,1]})
+(df.rank() - df.mean())/df.std()
+<variant>Standardized ranks of each column
+<variant>Z-scores of original values
+<variant>Normalized values between 0 and 1
+<variant>Produces error
+
+<question>What will be the output of this code?
+import pandas as pd
+import numpy as np
+df = pd.DataFrame({
+'date': pd.date_range('2023-01-01', periods=5),
+'val': [1, np.nan, 3, np.nan, 5],
+'cat': ['A','B','A','B','C']
+})
+df['val'] = df['val'].interpolate(method='linear')
+df.groupby('cat')['val'].mean()
+<variant>cat
+A    2.0
+B    3.0
+C    5.0
+Name: val, dtype: float64
+<variant>cat
+A    2.0
+B    2.0
+C    5.0
+Name: val, dtype: float64
+<variant>Produces error
+<variant>Returns DataFrame instead of Series
+
+<question>What does this code compute?
+df['val'].rolling(2, min_periods=1).apply(lambda x: np.prod(x))
+<variant>Rolling product of values over a 2-row window, computing even if only 1 value is present
+<variant>Rolling sum over 2 rows
+<variant>Cumulative product
+<variant>Produces error
+
+<question>What is the output?
+df['cat'] = df['cat'].astype('category')
+df['cat'].cat.codes
+<variant>0    0
+1    1
+2    0
+3    1
+4    2
+dtype: int8
+<variant>Produces error
+<variant>Returns original values
+<variant>Returns strings of categories
+
+<question>What is the result of this multi-step operation?
+df['date'] = pd.to_datetime(df['date'])
+df.set_index('date', inplace=True)
+df.resample('2D')['val'].sum()
+<variant>date
+2023-01-01    3.0
+2023-01-03    3.0
+2023-01-05    5.0
+Freq: 2D, Name: val, dtype: float64
+<variant>Produces error
+<variant>Returns cumulative sum instead
+<variant>Returns original daily values
+
+<question>Output of this code?
+df['val_z'] = (df['val'] - df['val'].mean()) / df['val'].std()
+df.groupby('cat')['val_z'].mean()
+<variant>cat
+A    0.0
+B    0.0
+C    0.0
+Name: val_z, dtype: float64
+<variant>Produces error
+<variant>Returns original val
+<variant>Non-zero values`;
+
+        // Функция для перемешивания массива (алгоритм Фишера-Йетса)
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        // Parse questions into an array
+        function parseQuestions() {
+            const questions = [];
+            const lines = questionsText.split('\n');
+            let currentQuestion = null;
+
+            for (let line of lines) {
+                line = line.trim();
+                if (line.startsWith('<question>')) {
+                    if (currentQuestion) {
+                        questions.push(currentQuestion);
+                    }
+                    currentQuestion = {
+                        text: line.replace('<question>', '').trim(),
+                        variants: [],
+                        originalCorrectAnswer: 0, // Исходный правильный ответ (первый вариант)
+                        correctAnswer: 0, // После перемешивания будет новый индекс
+                        userAnswer: null,
+                        isCorrect: false
+                    };
+                } else if (line.startsWith('<variant>')) {
+                    if (currentQuestion) {
+                        const variantText = line.replace('<variant>', '').trim();
+                        currentQuestion.variants.push(variantText);
+                    }
+                }
+            }
+            
+            // Add the last question
+            if (currentQuestion) {
+                questions.push(currentQuestion);
+            }
+            
+            return questions;
+        }
+
+        // Перемешиваем вопросы и варианты ответов
+        function shuffleQuestionsAndAnswers() {
+            let questions = parseQuestions();
+            
+            // 1. Перемешиваем порядок вопросов
+            questions = shuffleArray(questions);
+            
+            // 2. Для каждого вопроса перемешиваем варианты ответов
+            questions.forEach(question => {
+                // Сохраняем правильный текст ответа
+                const correctAnswerText = question.variants[question.originalCorrectAnswer];
+                
+                // Перемешиваем варианты
+                const shuffledVariants = shuffleArray(question.variants);
+                
+                // Находим новый индекс правильного ответа
+                const newCorrectIndex = shuffledVariants.findIndex(variant => variant === correctAnswerText);
+                
+                // Обновляем вопрос
+                question.variants = shuffledVariants;
+                question.correctAnswer = newCorrectIndex;
+            });
+            
+            return questions;
+        }
+
+        // Используем перемешанные вопросы
+        let questions = shuffleQuestionsAndAnswers();
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let isAnswered = false;
+
+        // Initialize the quiz
+        function initQuiz() {
+            document.getElementById('totalQuestions').textContent = questions.length;
+            showQuestion(currentQuestionIndex);
+            updateProgress();
+        }
+
+        function showQuestion(index) {
+            const question = questions[index];
+            const questionArea = document.getElementById('questionArea');
+            
+            // Форматируем код в вопросе
+            let formattedText = question.text;
+            
+            // Заменяем код на форматированные блоки
+            formattedText = formattedText.replace(/```python([\s\S]*?)```/g, '<div class="code-block">$1</div>');
+            formattedText = formattedText.replace(/\n/g, '<br>');
+            
+            questionArea.innerHTML = `
+                <div class="question">
+                    <h3>${formattedText}</h3>
+                    ${question.variants.map((variant, i) => {
+                        // Форматируем варианты ответов
+                        let variantText = variant;
+                        variantText = variantText.replace(/\n/g, '<br>');
+                        return `<div class="variant" data-index="${i}" onclick="selectVariant(${i})">${variantText}</div>`;
+                    }).join('')}
+                </div>
+            `;
+            
+            document.getElementById('currentQuestion').textContent = index + 1;
+            document.getElementById('currentScore').textContent = score;
+            
+            // Reset controls
+            document.getElementById('checkBtn').style.display = 'inline-block';
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('feedback').className = 'feedback';
+            
+            isAnswered = false;
+        }
+
+        function selectVariant(index) {
+            if (isAnswered) return;
+            
+            const variants = document.querySelectorAll('.variant');
+            variants.forEach(v => v.classList.remove('selected'));
+            variants[index].classList.add('selected');
+            
+            questions[currentQuestionIndex].userAnswer = index;
+        }
+
+        function checkAnswer() {
+            if (isAnswered) return;
+            
+            const question = questions[currentQuestionIndex];
+            if (question.userAnswer === null) {
+                alert('Please select an answer first!');
+                return;
+            }
+            
+            isAnswered = true;
+            const variants = document.querySelectorAll('.variant');
+            const feedback = document.getElementById('feedback');
+            
+            // Mark correct and incorrect answers
+            variants.forEach((variant, index) => {
+                if (index === question.correctAnswer) {
+                    variant.classList.add('correct');
+                } else if (index === question.userAnswer && index !== question.correctAnswer) {
+                    variant.classList.add('incorrect');
+                }
+            });
+            
+            // Check if answer is correct
+            const isCorrect = question.userAnswer === question.correctAnswer;
+            question.isCorrect = isCorrect;
+            
+            if (isCorrect) {
+                score++;
+                feedback.textContent = '✓ Correct! Well done!';
+                feedback.className = 'feedback correct';
+            } else {
+                feedback.textContent = '✗ Incorrect. The correct answer is highlighted in green.';
+                feedback.className = 'feedback incorrect';
+            }
+            
+            feedback.style.display = 'block';
+            
+            // Update score display
+            document.getElementById('currentScore').textContent = score;
+            
+            // Show next button
+            document.getElementById('checkBtn').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'inline-block';
+            
+            // Update progress
+            updateProgress();
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < questions.length) {
+                showQuestion(currentQuestionIndex);
+            } else {
+                showFinalResults();
+            }
+            
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestionIndex) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = `${progress}%`;
+        }
+
+        function showFinalResults() {
+            const quizContainer = document.querySelector('.quiz-container');
+            const percentage = Math.round((score / questions.length) * 100);
+            
+            let message = '';
+            if (percentage >= 90) {
+                message = "Excellent! You have outstanding knowledge of Python for Data Analysis!";
+            } else if (percentage >= 70) {
+                message = "Good job! You have a solid understanding of Python data analysis concepts.";
+            } else if (percentage >= 50) {
+                message = "Fair. Consider reviewing pandas, NumPy and data manipulation topics.";
+            } else {
+                message = "You might want to study more before taking this quiz again.";
+            }
+            
+            quizContainer.innerHTML = `
+                <div class="final-results">
+                    <h2>Quiz Completed!</h2>
+                    <div class="final-score">${percentage}%</div>
+                    <p>You answered <strong>${score} out of ${questions.length}</strong> questions correctly.</p>
+                    <p id="finalMessage">${message}</p>
+                    <div style="margin: 30px 0; text-align: left;">
+                        <h3>Detailed Results:</h3>
+                        <div style="max-height: 300px; overflow-y: auto; margin-top: 15px;">
+                            ${questions.map((q, i) => `
+                                <div style="padding: 10px; margin: 5px 0; background-color: ${q.isCorrect ? '#d4edda' : '#f8d7da'}; border-radius: 5px;">
+                                    <strong>Q${i + 1}:</strong> ${q.text.substring(0, 100)}${q.text.length > 100 ? '...' : ''}<br>
+                                    <span style="color: ${q.isCorrect ? '#28a745' : '#dc3545'};">
+                                        ${q.isCorrect ? '✓ Correct' : '✗ Incorrect'}
+                                    </span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <button onclick="restartQuiz()" class="restart-btn">Restart Quiz with New Random Order</button>
+                </div>
+            `;
+        }
+
+        function restartQuiz() {
+            // Полностью перемешиваем вопросы и ответы заново
+            questions = shuffleQuestionsAndAnswers();
+            
+            // Reset quiz state
+            currentQuestionIndex = 0;
+            score = 0;
+            isAnswered = false;
+            
+            // Reset all questions
+            questions.forEach(q => {
+                q.userAnswer = null;
+                q.isCorrect = false;
+            });
+            
+            // Restart the quiz
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('questionArea').style.display = 'block';
+            document.getElementById('controls').style.display = 'block';
+            document.getElementById('progress').style.display = 'block';
+            
+            showQuestion(currentQuestionIndex);
+            updateProgress();
+        }
+
+        // Initialize when page loads
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
